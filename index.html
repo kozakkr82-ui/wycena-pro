@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1e40af">
+  <title>Kalkulator Wyceny Elektrycznej PRO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --success: #10b981;
+      --danger: #ef4444;
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --border: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+      --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .subtitle { color: var(--text-secondary); margin-bottom: 32px; }
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 32px;
+      border-bottom: 2px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 12px 24px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .search-bar { margin-bottom: 24px; }
+    .search-input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      font-family: inherit;
+      transition: border 0.3s;
+    }
+    .search-input:focus { outline: none; border-color: var(--primary); }
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .category-btn {
+      padding: 24px;
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .category-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+    .category-btn:active { transform: translateY(-2px); }
+    .category-icon { display: block; font-size: 32px; margin-bottom: 8px; }
+    .materials-list { display: grid; gap: 12px; margin-bottom: 32px; }
+    .material-item {
+      display: grid;
+      grid-template-columns: 2fr 80px 100px 120px auto;
+      gap: 16px;
+      padding: 16px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      align-items: center;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+    .material-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+    .material-name { font-weight: 600; color: var(--text-primary); }
+    .material-knr { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+    .material-price { font-weight: 700; color: var(--success); }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-sm { padding: 8px 14px; font-size: 13px; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .estimate-container {
+      background: var(--bg-main);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 32px;
+    }
+    .estimate-items {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .estimate-item {
+      display: grid;
+      grid-template-columns: 2fr 100px 100px 120px 60px;
+      gap: 16px;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      font-size: 14px;
+    }
+    .estimate-item:last-child { border-bottom: none; }
+    .qty-input {
+      width: 80px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .remove-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--danger);
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .summary { background: white; border-radius: 10px; padding: 24px; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      font-size: 16px;
+    }
+    .summary-row.total {
+      border-top: 2px solid var(--border);
+      margin-top: 12px;
+      padding-top: 20px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--success);
+    }
+    .summary-label { color: var(--text-secondary); }
+    .summary-value { font-weight: 600; }
+    .actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .template-card {
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .template-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+    .template-name { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .template-description {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .history-list { display: grid; gap: 16px; }
+    .history-item {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .history-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .history-total { font-size: 20px; font-weight: 700; color: var(--success); }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+    .empty-state-icon { font-size: 64px; margin-bottom: 16px; opacity: 0.5; }
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: white;
+      padding: 16px 24px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 1000;
+      border-left: 4px solid var(--success);
+      animation: slideIn 0.3s ease;
+    }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.show { display: flex; }
+    @keyframes slideIn {
+      from { transform: translateX(400px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @media (max-width: 768px) {
+      .container { padding: 20px; }
+      .material-item, .estimate-item { grid-template-columns: 1fr; gap: 8px; }
+      .categories { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media print {
+      .actions, .tabs, .search-bar, .btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><span>⚡</span><span>Kalkulator Wyceny Elektrycznej</span></h1>
+    <p class="subtitle">Profesjonalne wyceny instalacji z normami KNR</p>
+    
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('new')">📝 Nowa wycena</button>
+      <button class="tab" onclick="switchTab('templates')">📋 Szablony</button>
+      <button class="tab" onclick="switchTab('history')">📊 Historia</button>
+    </div>
+    
+    <div class="tab-content active" id="tab-new">
+      <div class="search-bar">
+        <input type="text" class="search-input" id="searchInput" placeholder="🔍 Szukaj materiału..." oninput="filterMaterials(this.value)">
+      </div>
+      <div class="categories" id="categories"></div>
+      <div class="materials-list" id="materialsList" style="display: none;"></div>
+      <div class="estimate-container" id="estimateContainer" style="display: none;">
+        <h2 style="margin-bottom: 20px;">📋 Twoja wycena</h2>
+        <div class="estimate-items" id="estimateItems"></div>
+        <div class="summary" id="summary"></div>
+        <div class="actions">
+          <button class="btn btn-success" onclick="saveEstimate()">💾 Zapisz</button>
+          <button class="btn btn-primary" onclick="exportExcel()">📊 Excel</button>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Drukuj</button>
+          <button class="btn btn-danger" onclick="clearEstimate()">🗑️ Wyczyść</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="tab-content" id="tab-templates">
+      <div class="templates-grid" id="templatesList"></div>
+    </div>
+    
+    <div class="tab-content" id="tab-history">
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+  
+  <div class="toast" id="toast">
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">Komunikat</span>
+  </div>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>
+const materialsDB={instalacje_podstawowe: {
+    name: "Instalacje podstawowe",
+    icon: "🔌",
+    items: [
+      { id: "gn_pod_01", name: "Gniazdo wtyczkowe podtynkowe 16A IP20", unit: "szt", price: 85, knr: "KNR 2-02 poz. 01.02.01", labor: 0.25 },
+      { id: "gn_pod_02", name: "Gniazdo wtyczkowe podwójne 16A IP20", unit: "szt", price: 120, knr: "KNR 2-02 poz. 01.02.02", labor: 0.35 },
+      { id: "gn_nat_01", name: "Gniazdo wtyczkowe natynkowe 16A IP44", unit: "szt", price: 95, knr: "KNR 2-02 poz. 01.02.05", labor: 0.20 },
+      { id: "gn_her_01", name: "Gniazdo wtyczkowe hermetyczne IP65", unit: "szt", price: 125, knr: "KNR 2-02 poz. 01.02.06", labor: 0.30 },
+      { id: "wy_pod_01", name: "Wyłącznik pojedynczy podtynkowy", unit: "szt", price: 35, knr: "KNR 2-02 poz. 01.01.01", labor: 0.20 },
+      { id: "wy_sch_01", name: "Wyłącznik schodowy podtynkowy", unit: "szt", price: 45, knr: "KNR 2-02 poz. 01.01.02", labor: 0.22 },
+      { id: "wy_krz_01", name: "Wyłącznik krzyżowy podtynkowy", unit: "szt", price: 55, knr: "KNR 2-02 poz. 01.01.03", labor: 0.22 },
+      { id: "wy_pod_02", name: "Wyłącznik podwójny podtynkowy", unit: "szt", price: 50, knr: "KNR 2-02 poz. 01.01.04", labor: 0.25 },
+      { id: "wy_zmi_01", name: "Wyłącznik zmierzchowy z sondą", unit: "szt", price: 180, knr: "KNR 2-02 poz. 01.03.01", labor: 0.40 },
+      { id: "cz_ruc_01", name: "Czujnik ruchu PIR 180° IP20", unit: "szt", price: 145, knr: "KNR 2-02 poz. 01.03.02", labor: 0.35 },
+      { id: "cz_ruc_02", name: "Czujnik ruchu PIR 360° IP44", unit: "szt", price: 195, knr: "KNR 2-02 poz. 01.03.03", labor: 0.40 },
+    ]
+  },
+
+  rozdzielnie: {
+    name: "Rozdzielnie i tablice",
+    icon: "📊",
+    items: [
+      { id: "roz_12p", name: "Rozdzielnia podtynkowa 12-mod IP40", unit: "szt", price: 320, knr: "KNR 2-02 poz. 02.01.01", labor: 2.5 },
+      { id: "roz_24p", name: "Rozdzielnia podtynkowa 24-mod IP40", unit: "szt", price: 480, knr: "KNR 2-02 poz. 02.01.02", labor: 3.0 },
+      { id: "roz_36p", name: "Rozdzielnia podtynkowa 36-mod IP40", unit: "szt", price: 650, knr: "KNR 2-02 poz. 02.01.03", labor: 3.5 },
+      { id: "roz_12n", name: "Rozdzielnia natynkowa 12-mod IP65", unit: "szt", price: 380, knr: "KNR 2-02 poz. 02.01.04", labor: 2.0 },
+      { id: "roz_24n", name: "Rozdzielnia natynkowa 24-mod IP65", unit: "szt", price: 520, knr: "KNR 2-02 poz. 02.01.05", labor: 2.5 },
+      { id: "roz_48n", name: "Rozdzielnia natynkowa 48-mod IP65", unit: "szt", price: 890, knr: "KNR 2-02 poz. 02.01.06", labor: 4.0 },
+      { id: "wyp_b16", name: "Wyłącznik nadprądowy B16 1P", unit: "szt", price: 45, knr: "KNR 2-02 poz. 02.02.01", labor: 0.15 },
+      { id: "wyp_b20", name: "Wyłącznik nadprądowy B20 1P", unit: "szt", price: 45, knr: "KNR 2-02 poz. 02.02.01", labor: 0.15 },
+      { id: "wyp_c16", name: "Wyłącznik nadprądowy C16 1P", unit: "szt", price: 45, knr: "KNR 2-02 poz. 02.02.01", labor: 0.15 },
+      { id: "wyp_c25", name: "Wyłącznik nadprądowy C25 3P", unit: "szt", price: 180, knr: "KNR 2-02 poz. 02.02.03", labor: 0.25 },
+      { id: "roz_30m", name: "Wyłącznik różnicowoprądowy 30mA 2P", unit: "szt", price: 220, knr: "KNR 2-02 poz. 02.03.01", labor: 0.30 },
+      { id: "roz_30m_4p", name: "Wyłącznik różnicowoprądowy 30mA 4P", unit: "szt", price: 380, knr: "KNR 2-02 poz. 02.03.02", labor: 0.35 },
+      { id: "prze_10", name: "Ogranicznik przepięć klasa II", unit: "szt", price: 280, knr: "KNR 2-02 poz. 02.04.01", labor: 0.40 },
+    ]
+  },
+
+  oswietlenie: {
+    name: "Oświetlenie",
+    icon: "💡",
+    items: [
+      { id: "led_suf_12", name: "Oprawa LED sufitowa 12W IP20", unit: "szt", price: 150, knr: "KNR 2-02 poz. 03.01.01", labor: 0.40 },
+      { id: "led_suf_18", name: "Oprawa LED sufitowa 18W IP20", unit: "szt", price: 180, knr: "KNR 2-02 poz. 03.01.02", labor: 0.40 },
+      { id: "led_pod_06", name: "Oprawa LED podtynkowa 6W IP20", unit: "szt", price: 120, knr: "KNR 2-02 poz. 03.01.03", labor: 0.45 },
+      { id: "led_pod_12", name: "Oprawa LED podtynkowa 12W IP20", unit: "szt", price: 145, knr: "KNR 2-02 poz. 03.01.04", labor: 0.45 },
+      { id: "pan_60", name: "Panel LED 60x60 40W", unit: "szt", price: 280, knr: "KNR 2-02 poz. 03.02.01", labor: 0.60 },
+      { id: "pan_120", name: "Panel LED 120x30 36W", unit: "szt", price: 320, knr: "KNR 2-02 poz. 03.02.02", labor: 0.65 },
+      { id: "lin_120", name: "Liniowa LED 120cm 36W", unit: "szt", price: 240, knr: "KNR 2-02 poz. 03.03.01", labor: 0.50 },
+      { id: "lin_150", name: "Liniowa LED 150cm 48W", unit: "szt", price: 290, knr: "KNR 2-02 poz. 03.03.02", labor: 0.55 },
+      { id: "pla_20", name: "Plafon LED 20W IP44 łazienka", unit: "szt", price: 160, knr: "KNR 2-02 poz. 03.04.01", labor: 0.45 },
+      { id: "nas_10", name: "Naświetlacz LED 10W IP65", unit: "szt", price: 95, knr: "KNR 2-02 poz. 03.05.01", labor: 0.50 },
+      { id: "nas_20", name: "Naświetlacz LED 20W IP65", unit: "szt", price: 135, knr: "KNR 2-02 poz. 03.05.02", labor: 0.50 },
+      { id: "nas_50", name: "Naświetlacz LED 50W IP65", unit: "szt", price: 220, knr: "KNR 2-02 poz. 03.05.03", labor: 0.60 },
+      { id: "tas_5m", name: "Taśma LED RGB 5m + zasilacz", unit: "kpl", price: 180, knr: "KNR 2-02 poz. 03.06.01", labor: 1.20 },
+    ]
+  },
+
+  przewody_kable: {
+    name: "Przewody i kable",
+    icon: "📏",
+    items: [
+      { id: "ydy_3x15", name: "Przewód YDYp 3x1,5mm²", unit: "mb", price: 8, knr: "KNR 2-02 poz. 04.01.01", labor: 0.05 },
+      { id: "ydy_3x25", name: "Przewód YDYp 3x2,5mm²", unit: "mb", price: 12, knr: "KNR 2-02 poz. 04.01.02", labor: 0.06 },
+      { id: "ydy_3x4", name: "Przewód YDYp 3x4mm²", unit: "mb", price: 18, knr: "KNR 2-02 poz. 04.01.03", labor: 0.07 },
+      { id: "ydy_3x6", name: "Przewód YDYp 3x6mm²", unit: "mb", price: 25, knr: "KNR 2-02 poz. 04.01.04", labor: 0.08 },
+      { id: "ydy_5x15", name: "Przewód YDYp 5x1,5mm²", unit: "mb", price: 12, knr: "KNR 2-02 poz. 04.01.05", labor: 0.06 },
+      { id: "ydy_5x25", name: "Przewód YDYp 5x2,5mm²", unit: "mb", price: 18, knr: "KNR 2-02 poz. 04.01.06", labor: 0.07 },
+      { id: "ydy_5x4", name: "Przewód YDYp 5x4mm²", unit: "mb", price: 28, knr: "KNR 2-02 poz. 04.01.07", labor: 0.08 },
+      { id: "ydp_1x15", name: "Przewód YDYp 1x1,5mm²", unit: "mb", price: 3, knr: "KNR 2-02 poz. 04.01.08", labor: 0.04 },
+      { id: "ydp_1x25", name: "Przewód YDYp 1x2,5mm²", unit: "mb", price: 4, knr: "KNR 2-02 poz. 04.01.09", labor: 0.04 },
+      { id: "yky_4x16", name: "Kabel YKY 4x16mm² ziemny", unit: "mb", price: 45, knr: "KNR 2-02 poz. 04.02.01", labor: 0.15 },
+      { id: "yaky_4x25", name: "Kabel YAKY 4x25mm² aluminium", unit: "mb", price: 38, knr: "KNR 2-02 poz. 04.02.02", labor: 0.15 },
+      { id: "utp_5e", name: "Kabel UTP kat.5e", unit: "mb", price: 2.5, knr: "KNR 2-02 poz. 04.03.01", labor: 0.06 },
+      { id: "utp_6", name: "Kabel UTP kat.6", unit: "mb", price: 3.5, knr: "KNR 2-02 poz. 04.03.02", labor: 0.06 },
+      { id: "ytdy_2x08", name: "Przewód YTDYżo 2x0,8 dzwonek", unit: "mb", price: 2, knr: "KNR 2-02 poz. 04.04.01", labor: 0.04 },
+      { id: "dgs_10", name: "Przewód DGS 1x10mm² uziemiający", unit: "mb", price: 12, knr: "KNR 2-02 poz. 04.05.01", labor: 0.08 },
+    ]
+  },
+
+  puszki_osprzet: {
+    name: "Puszki i osprzęt montażowy",
+    icon: "⚙️",
+    items: [
+      { id: "pus_pod_60", name: "Puszka podtynkowa fi60", unit: "szt", price: 1.5, knr: "KNR 2-02 poz. 05.01.01", labor: 0.10 },
+      { id: "pus_pod_60d", name: "Puszka podtynkowa fi60 podwójna", unit: "szt", price: 2.8, knr: "KNR 2-02 poz. 05.01.02", labor: 0.12 },
+      { id: "pus_nat_85", name: "Puszka natynkowa 85x85", unit: "szt", price: 4, knr: "KNR 2-02 poz. 05.01.03", labor: 0.08 },
+      { id: "rur_16", name: "Rura elektroinstalacyjna fi16", unit: "mb", price: 2, knr: "KNR 2-02 poz. 05.02.01", labor: 0.08 },
+      { id: "rur_20", name: "Rura elektroinstalacyjna fi20", unit: "mb", price: 2.5, knr: "KNR 2-02 poz. 05.02.02", labor: 0.09 },
+      { id: "rur_25", name: "Rura elektroinstalacyjna fi25", unit: "mb", price: 3.5, knr: "KNR 2-02 poz. 05.02.03", labor: 0.10 },
+      { id: "kor_40x25", name: "Korytko kablowe 40x25", unit: "mb", price: 12, knr: "KNR 2-02 poz. 05.03.01", labor: 0.15 },
+      { id: "kor_60x40", name: "Korytko kablowe 60x40", unit: "mb", price: 18, knr: "KNR 2-02 poz. 05.03.02", labor: 0.18 },
+      { id: "kor_100x60", name: "Korytko kablowe 100x60", unit: "mb", price: 28, knr: "KNR 2-02 poz. 05.03.03", labor: 0.22 },
+    ]
+  },
+
+  domofony_monitoring: {
+    name: "Domofony i monitoring",
+    icon: "📹",
+    items: [
+      { id: "dom_aud_1", name: "Domofon audio 1-rodzinny", unit: "kpl", price: 380, knr: "KNR 2-02 poz. 06.01.01", labor: 3.0 },
+      { id: "dom_vid_1", name: "Wideodomofon 7'' 1-rodzinny", unit: "kpl", price: 850, knr: "KNR 2-02 poz. 06.01.02", labor: 4.0 },
+      { id: "dom_vid_ip", name: "Wideodomofon IP WiFi", unit: "kpl", price: 1200, knr: "KNR 2-02 poz. 06.01.03", labor: 5.0 },
+      { id: "kam_ip_2", name: "Kamera IP 2MPx kopułkowa", unit: "szt", price: 280, knr: "KNR 2-02 poz. 06.02.01", labor: 1.5 },
+      { id: "kam_ip_4", name: "Kamera IP 4MPx tubowa", unit: "szt", price: 420, knr: "KNR 2-02 poz. 06.02.02", labor: 1.8 },
+      { id: "rej_4k", name: "Rejestrator IP 4-kanałowy", unit: "szt", price: 650, knr: "KNR 2-02 poz. 06.03.01", labor: 2.5 },
+      { id: "rej_8k", name: "Rejestrator IP 8-kanałowy", unit: "szt", price: 980, knr: "KNR 2-02 poz. 06.03.02", labor: 3.0 },
+      { id: "zas_12v", name: "Zasilacz buforowy 12V/5A", unit: "szt", price: 180, knr: "KNR 2-02 poz. 06.04.01", labor: 0.8 },
+    ]
+  },
+
+  automatyka: {
+    name: "Automatyka i sterowanie",
+    icon: "🏠",
+    items: [
+      { id: "prz_wir_01", name: "Przekaźnik WiFi 1-kanałowy", unit: "szt", price: 85, knr: "KNR 2-02 poz. 07.01.01", labor: 0.40 },
+      { id: "prz_wir_02", name: "Przekaźnik WiFi 2-kanałowy", unit: "szt", price: 120, knr: "KNR 2-02 poz. 07.01.02", labor: 0.50 },
+      { id: "ter_pok", name: "Termostat pokojowy WiFi", unit: "szt", price: 180, knr: "KNR 2-02 poz. 07.02.01", labor: 0.60 },
+      { id: "kon_rol", name: "Kontroler rolet WiFi", unit: "szt", price: 150, knr: "KNR 2-02 poz. 07.03.01", labor: 0.80 },
+      { id: "czuj_og", name: "Czujnik zalania wodą", unit: "szt", price: 120, knr: "KNR 2-02 poz. 07.04.01", labor: 0.30 },
+      { id: "czuj_dym", name: "Czujnik dymu optyczny", unit: "szt", price: 65, knr: "KNR 2-02 poz. 07.04.02", labor: 0.25 },
+      { id: "czuj_czad", name: "Czujnik czadu CO", unit: "szt", price: 95, knr: "KNR 2-02 poz. 07.04.03", labor: 0.25 },
+    ]
+  }
+
+};
+const templates={dom_jednorodzinny: {
+    name: "Dom jednorodzinny 120m²",
+    description: "Kompletna instalacja elektryczna domu z ogrzewaniem elektrycznym",
+    items: [
+      { materialId: "roz_36p", quantity: 1 },
+      { materialId: "roz_24p", quantity: 1 },
+      { materialId: "wyp_b16", quantity: 8 },
+      { materialId: "wyp_c16", quantity: 6 },
+      { materialId: "wyp_c25", quantity: 2 },
+      { materialId: "roz_30m", quantity: 4 },
+      { materialId: "prze_10", quantity: 1 },
+      { materialId: "gn_pod_01", quantity: 35 },
+      { materialId: "gn_pod_02", quantity: 8 },
+      { materialId: "gn_her_01", quantity: 4 },
+      { materialId: "wy_pod_01", quantity: 25 },
+      { materialId: "wy_sch_01", quantity: 12 },
+      { materialId: "wy_krz_01", quantity: 4 },
+      { materialId: "cz_ruc_01", quantity: 6 },
+      { materialId: "led_pod_12", quantity: 18 },
+      { materialId: "pan_60", quantity: 8 },
+      { materialId: "pla_20", quantity: 3 },
+      { materialId: "nas_20", quantity: 4 },
+      { materialId: "ydy_3x15", quantity: 450 },
+      { materialId: "ydy_3x25", quantity: 280 },
+      { materialId: "ydy_5x15", quantity: 120 },
+      { materialId: "dom_vid_1", quantity: 1 },
+      { materialId: "ter_pok", quantity: 5 },
+    ]
+  },
+
+  mieszkanie_2pok: {
+    name: "Mieszkanie 2-pokojowe 50m²",
+    description: "Instalacja elektryczna mieszkania w bloku",
+    items: [
+      { materialId: "roz_24p", quantity: 1 },
+      { materialId: "wyp_b16", quantity: 4 },
+      { materialId: "wyp_c16", quantity: 3 },
+      { materialId: "roz_30m", quantity: 2 },
+      { materialId: "gn_pod_01", quantity: 18 },
+      { materialId: "gn_pod_02", quantity: 4 },
+      { materialId: "wy_pod_01", quantity: 12 },
+      { materialId: "wy_sch_01", quantity: 6 },
+      { materialId: "led_pod_12", quantity: 8 },
+      { materialId: "pan_60", quantity: 3 },
+      { materialId: "pla_20", quantity: 1 },
+      { materialId: "ydy_3x15", quantity: 180 },
+      { materialId: "ydy_3x25", quantity: 120 },
+    ]
+  },
+
+  biuro_100m: {
+    name: "Biuro 100m²",
+    description: "Instalacja biurowa z siecią komputerową",
+    items: [
+      { materialId: "roz_48n", quantity: 1 },
+      { materialId: "wyp_b16", quantity: 12 },
+      { materialId: "wyp_c16", quantity: 8 },
+      { materialId: "roz_30m_4p", quantity: 4 },
+      { materialId: "prze_10", quantity: 1 },
+      { materialId: "gn_pod_01", quantity: 45 },
+      { materialId: "gn_pod_02", quantity: 12 },
+      { materialId: "pan_60", quantity: 20 },
+      { materialId: "lin_120", quantity: 8 },
+      { materialId: "utp_6", quantity: 500 },
+      { materialId: "ydy_3x25", quantity: 350 },
+      { materialId: "kam_ip_4", quantity: 4 },
+      { materialId: "rej_4k", quantity: 1 },
+    ]
+  }
+
+};
+let estimate=[];
+let settings={markup:30,laborRate:80,vat:23,discount:0};
+window.addEventListener('DOMContentLoaded',()=>{loadSettings();renderCategories();renderTemplates();renderHistory();});
+function switchTab(tab){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));event.target.classList.add('active');document.getElementById('tab-'+tab).classList.add('active');}
+function renderCategories(){const c=document.getElementById('categories');c.innerHTML='';Object.keys(materialsDB).forEach(k=>{const cat=materialsDB[k];const btn=document.createElement('button');btn.className='category-btn';btn.innerHTML=`<span class="category-icon">${cat.icon}</span><div>${cat.name}</div><div style="font-size: 12px; opacity: 0.9; margin-top: 4px;">${cat.items.length} pozycji</div>`;btn.onclick=()=>showMaterials(k);c.appendChild(btn);});}
+function showMaterials(ck){const cat=materialsDB[ck];const c=document.getElementById('materialsList');c.innerHTML='';c.style.display='grid';cat.items.forEach(m=>{const d=document.createElement('div');d.className='material-item';d.innerHTML=`<div><div class="material-name">${m.name}</div><div class="material-knr">${m.knr}</div></div><div>${m.unit}</div><div class="material-price">${m.price} zł</div><div>${m.labor} h</div><button class="btn btn-primary btn-sm" onclick="addToEstimate('${m.id}')">+ Dodaj</button>`;c.appendChild(d);});c.scrollIntoView({behavior:'smooth'});}
+function filterMaterials(q){if(!q)return;const c=document.getElementById('materialsList');c.innerHTML='';c.style.display='grid';Object.values(materialsDB).forEach(cat=>{cat.items.forEach(m=>{if(m.name.toLowerCase().includes(q.toLowerCase())){const d=document.createElement('div');d.className='material-item';d.innerHTML=`<div><div class="material-name">${m.name}</div><div class="material-knr">${m.knr}</div></div><div>${m.unit}</div><div class="material-price">${m.price} zł</div><div>${m.labor} h</div><button class="btn btn-primary btn-sm" onclick="addToEstimate('${m.id}')">+ Dodaj</button>`;c.appendChild(d);}});});}
+function addToEstimate(mid){let m=null;for(const cat of Object.values(materialsDB)){m=cat.items.find(x=>x.id===mid);if(m)break;}
+if(!m)return;const e=estimate.find(x=>x.id===mid);if(e){e.qty++;}else{estimate.push({...m,qty:1});}
+updateEstimate();showToast('Dodano: '+m.name);}
+function updateQuantity(i,q){estimate[i].qty=parseInt(q)||1;updateEstimate();}
+function removeItem(i){estimate.splice(i,1);updateEstimate();}
+function updateEstimate(){const c=document.getElementById('estimateContainer');const items=document.getElementById('estimateItems');const sum=document.getElementById('summary');if(estimate.length===0){c.style.display='none';return;}
+c.style.display='block';items.innerHTML='<div class="estimate-item" style="font-weight: 600; background: var(--bg-main);"><div>Nazwa</div><div>Ilość</div><div>Cena</div><div>Wartość</div><div></div></div>';estimate.forEach((it,i)=>{const tot=it.price*it.qty;const d=document.createElement('div');d.className='estimate-item';d.innerHTML=`<div><div style="font-weight: 500;">${it.name}</div><div class="material-knr">${it.knr}</div></div><div><input type="number" class="qty-input" value="${it.qty}" min="1" onchange="updateQuantity(${i}, this.value)">${it.unit}</div><div>${it.price} zł</div><div style="font-weight: 600; color: var(--success);">${tot.toFixed(2)} zł</div><button class="remove-btn" onclick="removeItem(${i})">×</button>`;items.appendChild(d);});const t=calculateTotals();sum.innerHTML=`<div class="summary-row"><span class="summary-label">Materiały netto:</span><span class="summary-value">${t.materialsNet.toFixed(2)} zł</span></div><div class="summary-row"><span class="summary-label">Narzut (${settings.markup}%):</span><span class="summary-value">${t.markup.toFixed(2)} zł</span></div><div class="summary-row"><span class="summary-label">Robocizna (${t.laborHours.toFixed(2)}h × ${settings.laborRate} zł/h):</span><span class="summary-value">${t.labor.toFixed(2)} zł</span></div><div class="summary-row"><span class="summary-label">Netto:</span><span class="summary-value">${t.net.toFixed(2)} zł</span></div><div class="summary-row"><span class="summary-label">VAT (${settings.vat}%):</span><span class="summary-value">${t.vat.toFixed(2)} zł</span></div><div class="summary-row total"><span>SUMA BRUTTO:</span><span>${t.gross.toFixed(2)} zł</span></div>`;setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'end'}),100);}
+function calculateTotals(){const mn=estimate.reduce((s,i)=>s+(i.price*i.qty),0);const mk=mn*(settings.markup/100);const lh=estimate.reduce((s,i)=>s+(i.labor*i.qty),0);const lb=lh*settings.laborRate;const nt=mn+mk+lb;const vt=nt*(settings.vat/100);const gs=nt+vt;return{materialsNet:mn,markup:mk,labor:lb,laborHours:lh,net:nt,vat:vt,gross:gs};}
+function clearEstimate(){if(estimate.length===0)return;if(confirm('Wyczyścić wycenę?')){estimate=[];updateEstimate();showToast('Wyczyszczono');}}
+function saveEstimate(){if(estimate.length===0){showToast('Dodaj pozycje!',true);return;}
+const ests=JSON.parse(localStorage.getItem('estimates')||'[]');const t=calculateTotals();ests.push({id:Date.now(),date:new Date().toISOString(),items:estimate,totals:t,settings});localStorage.setItem('estimates',JSON.stringify(ests));showToast('Zapisano!');renderHistory();}
+function renderHistory(){const c=document.getElementById('historyList');const ests=JSON.parse(localStorage.getItem('estimates')||'[]').reverse();if(ests.length===0){c.innerHTML='<div class="empty-state"><div class="empty-state-icon">📋</div><div>Brak zapisanych wycen</div></div>';return;}
+c.innerHTML='';ests.forEach(e=>{const dt=new Date(e.date).toLocaleDateString('pl-PL',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});const d=document.createElement('div');d.className='history-item';d.innerHTML=`<div class="history-header"><div><div style="font-weight: 600;">📅 ${dt}</div><div style="color: var(--text-secondary); font-size: 14px;">${e.items.length} pozycji</div></div><div class="history-total">${e.totals.gross.toFixed(2)} zł</div></div><div style="display: flex; gap: 8px; margin-top: 12px;"><button class="btn btn-primary btn-sm" onclick="loadEstimate(${e.id})">📝 Wczytaj</button><button class="btn btn-danger btn-sm" onclick="deleteEstimate(${e.id})">🗑️ Usuń</button></div>`;c.appendChild(d);});}
+function loadEstimate(id){const ests=JSON.parse(localStorage.getItem('estimates')||'[]');const e=ests.find(x=>x.id===id);if(!e)return;estimate=e.items;updateEstimate();switchTab('new');showToast('Wczytano wycenę');}
+function deleteEstimate(id){if(!confirm('Usunąć wycenę?'))return;const ests=JSON.parse(localStorage.getItem('estimates')||'[]').filter(e=>e.id!==id);localStorage.setItem('estimates',JSON.stringify(ests));renderHistory();showToast('Usunięto');}
+function renderTemplates(){const c=document.getElementById('templatesList');c.innerHTML='';Object.entries(templates).forEach(([k,t])=>{const d=document.createElement('div');d.className='template-card';d.innerHTML=`<div class="template-name">${t.name}</div><div class="template-description">${t.description}</div><div style="padding: 6px 12px; background: var(--bg-main); border-radius: 6px; display: inline-block; font-size: 13px; font-weight: 600; color: var(--primary);">📦 ${t.items.length} pozycji</div>`;d.onclick=()=>loadTemplate(k);c.appendChild(d);});}
+function loadTemplate(k){const t=templates[k];estimate=[];t.items.forEach(ti=>{for(const cat of Object.values(materialsDB)){const m=cat.items.find(x=>x.id===ti.id);if(m){estimate.push({...m,qty:ti.qty});break;}}});updateEstimate();switchTab('new');showToast('Załadowano szablon: '+t.name);}
+function exportExcel(){if(estimate.length===0){showToast('Dodaj pozycje!',true);return;}
+const t=calculateTotals();const d=[['Wycena instalacji elektrycznej'],[`Data: ${new Date().toLocaleDateString('pl-PL')}`],[],['Lp.','Nazwa','Jedn.','Ilość','Cena jedn.','Wartość','KNR']];estimate.forEach((it,i)=>{d.push([i+1,it.name,it.unit,it.qty,`${it.price} zł`,`${(it.price*it.qty).toFixed(2)} zł`,it.knr]);});d.push([]);d.push(['','','','','','Materiały netto:',`${t.materialsNet.toFixed(2)} zł`]);d.push(['','','','','',`Narzut (${settings.markup}%):`,`${t.markup.toFixed(2)} zł`]);d.push(['','','','','','Robocizna:',`${t.labor.toFixed(2)} zł`]);d.push(['','','','','','Netto:',`${t.net.toFixed(2)} zł`]);d.push(['','','','','',`VAT (${settings.vat}%):`,`${t.vat.toFixed(2)} zł`]);d.push(['','','','','','SUMA BRUTTO:',`${t.gross.toFixed(2)} zł`]);const ws=XLSX.utils.aoa_to_sheet(d);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Wycena');XLSX.writeFile(wb,`wycena-${new Date().toISOString().split('T')[0]}.xlsx`);showToast('Wyeksportowano do Excel!');}
+function loadSettings(){try{const s=localStorage.getItem('settings');if(s)settings=JSON.parse(s);}catch(e){}}
+function showToast(msg,err=false){const t=document.getElementById('toast');const ic=document.getElementById('toastIcon');const ms=document.getElementById('toastMessage');t.className='toast show'+(err?' error':'');ic.textContent=err?'❌':'✅';ms.textContent=msg;setTimeout(()=>t.classList.remove('show'),3000);}
+  </script>
+</body>
+</html>
